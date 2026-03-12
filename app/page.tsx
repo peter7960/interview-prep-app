@@ -28,15 +28,22 @@ export default function Home() {
   const fetchThreads = async (personaName: string) => {
     try {
       const res = await fetch(`/api/threads?persona=${personaName}`);
+      if (!res.ok) throw new Error("Failed to fetch threads");
       const fetchedThreads: Thread[] = await res.json();
-      setThreads(fetchedThreads);
-      if (fetchedThreads.length > 0) {
-        setActiveThreadId(fetchedThreads[0]._id);
+      if (Array.isArray(fetchedThreads)) {
+        setThreads(fetchedThreads);
+        if (fetchedThreads.length > 0) {
+          setActiveThreadId(fetchedThreads[0]._id);
+        } else {
+          handleNewThread(personaName);
+        }
       } else {
-        handleNewThread(personaName);
+        console.error('API did not return an array for threads:', fetchedThreads);
+        setThreads([]);
       }
     } catch (error) {
       console.error('Failed to fetch threads:', error);
+      setThreads([]); // Fallback to empty array to prevent map errors
     }
   };
 
@@ -80,6 +87,7 @@ export default function Home() {
 
   const handleNewThread = async (personaName = selectedPersona.name) => {
     try {
+      console.log('Sending POST to /api/threads with personaName:', personaName);
       const res = await fetch('/api/threads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -87,12 +95,16 @@ export default function Home() {
       });
       if (res.ok) {
         const newThread: Thread = await res.json();
+        console.log('Successfully created new thread:', newThread);
         setThreads(prev => [newThread, ...prev]);
         setActiveThreadId(newThread._id);
         setMessages([]);
+      } else {
+        const err = await res.text();
+        console.error('Failed to create a new thread. Status:', res.status, 'Body:', err);
       }
     } catch (error) {
-      console.error('Failed to create a new thread:', error);
+      console.error('Failed to create a new thread exception:', error);
     }
   };
 
@@ -116,7 +128,6 @@ export default function Home() {
             activeThreadId={activeThreadId}
             messages={messages}
             setMessages={setMessages}
-            isSidebarCollapsed={isSidebarCollapsed}
           />
       </main>
     </div>

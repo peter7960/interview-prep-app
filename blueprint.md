@@ -1,16 +1,16 @@
-# Persona Chat App Blueprint
+# Interview Preparation App Blueprint
 
 ## Overview
 
-This document outlines the architecture and implementation of the Persona Chat application. The application allows users to interact with an AI-powered chatbot that can adopt different personas, providing a unique and engaging user experience. The application now supports multiple, independent chat threads for each persona.
+This document outlines the architecture and implementation of the Interview Preparation application. The application allows users to interact with an AI-powered chatbot that acts as a technical interviewer for different software engineering roles, providing a unique and engaging interview practice experience. The application supports multiple, independent chat threads for each interviewer persona.
 
 ## Features & Design
 
 ### Core Functionality
-- **AI-Powered Personas:** The application uses the Groq API (`llama-3.3-70b-versatile` model) to generate chat responses. The AI can adopt various personas, each with a unique tone and style defined by a "system prompt".
-- **Dynamic Persona Switching:** Users can switch between different AI personalities seamlessly from a sidebar.
-- **Multi-Threaded Conversations:** Each persona has multiple conversation threads, allowing for organized and contextual discussions.
-- **Chat History:** Conversations are saved to a MongoDB database and can be retrieved, allowing users to continue their conversations.
+- **AI-Powered Interviewers:** The application uses the Groq API (`llama-3.3-70b-versatile` model) to generate chat responses. The AI adopts various technical interviewer roles (e.g., Junior Frontend Developer, Full Stack Developer), each with a unique tone and specialized technical domain defined by a "system prompt".
+- **Dynamic Interviewer Switching:** Users can switch between different technical interviewers seamlessly from a sidebar.
+- **Multi-Threaded Conversations:** Each role has multiple conversation threads, allowing for organized and contextual discussions.
+- **Chat History:** Conversations are saved to a MongoDB database and can be retrieved, allowing users to review their interview practice sessions.
 
 ### Frontend
 - **Component-Based Architecture:** The UI is built with React and Next.js, using a component-based architecture.
@@ -52,6 +52,11 @@ This document outlines the architecture and implementation of the Persona Chat a
     - `Message`: Defines the schema for chat messages, including `role`, `content`, `persona`, `createdAt`, and a `threadId` to link it to a `Thread`.
 
 ## Implementation Plan
+
+### Current Change: Interview Preparation Conversion
+- Replace the famous personas with software engineering interviewers.
+- Update UI components to showcase the new Interview Preparation branding.
+- Write tailored prompts for each interviewer persona to ask technical questions and evaluate candidate responses effectively.
 
 ### Completed
 - **Frontend Multi-Thread Implementation:**
