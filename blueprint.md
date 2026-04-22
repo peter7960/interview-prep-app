@@ -29,6 +29,11 @@ This document outlines the architecture and implementation of the Interview Prep
     - Features a microphone icon that provides visual feedback during recording (pulsing red color).
     - The transcription language is set to 'en-IN' to better handle Indian English accents.
     - Transcribed text is appended to the input field, allowing users to review and edit before sending.
+- **Text-to-Speech (TTS) Auto-Play:**
+    - Utilizes the browser's native `SpeechSynthesis` API to naturally read AI responses aloud.
+    - Captures an Indian English male voice (like 'Siri Indian' or 'Rishi') based on standard system availability.
+    - Includes a global 'AutoPlay' toggle to easily disable/enable the feature.
+    - UI adapted to characterize each AI message, adding character-specific 'Play' and 'Stop' icons directly above bubbles (inspired by character.ai).
 - **User Experience Enhancements:**
     - The chat view automatically scrolls to the most recent message.
     - The UI includes loading indicators to provide feedback during AI response generation.

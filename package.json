@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "clsx": "^2.1.1",
+    "google-tts-api": "^2.0.2",
     "groq-sdk": "^0.37.0",
     "lucide-react": "^0.561.0",
     "mongoose": "^8.20.2",
