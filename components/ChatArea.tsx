@@ -72,53 +72,44 @@ export default function ChatArea({
     const safeText = text || "Empty message";
     
     try {
-      // 3. Request Base64 MP3 chunks from our backend proxy to completely bypass Browser CORS
+      // 3. Request the raw Audio Buffer from our ElevenLabs Backend Proxy
       const res = await fetch("/api/tts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: safeText })
       });
 
-      if (!res.ok) throw new Error(`Backend TTS failed: ${res.statusText}`);
+      if (!res.ok) throw new Error(`ElevenLabs Backend TTS failed: ${res.statusText}`);
       
-      const { chunks } = await res.json();
+      // 4. Convert the raw server response directly into a playable Blob URL
+      const audioBlob = await res.blob();
+      const audioUrl = URL.createObjectURL(audioBlob);
+      const audio = new Audio(audioUrl);
       
-      // We map these Base64 chunks to standard browser Audio objects
-      const audioElements = chunks.map((b64: string) => new Audio(`data:audio/mp3;base64,${b64}`));
-      let currentQueueIndex = 0;
-      
-      // 4. Recursive playback function to transition between MP3 chunks smoothly
-      const playNextChunk = () => {
-        // If we reached the end of the paragraph, reset everything
-        if (currentQueueIndex >= audioElements.length) {
-          setPlayingIndex(null);
-          return;
-        }
-        
-        const audio = audioElements[currentQueueIndex];
-        currentAudioRef.current = audio;
-        
-        audio.onended = () => {
-          currentQueueIndex++;
-          playNextChunk();
-        };
+      currentAudioRef.current = audio;
 
-        audio.onerror = (e: any) => {
-          console.error("Audio playback chunk failed:", e);
-          setPlayingIndex(null);
-        };
+      // Delay blob cleanup — Chrome's audio pipeline briefly holds a ref after onended fires
+      const cleanup = () => setTimeout(() => URL.revokeObjectURL(audioUrl), 2000);
 
-        audio.play().catch((e: any) => {
-          console.error("Browser blocked audio play:", e);
-          setPlayingIndex(null);
-        });
+      audio.onended = () => {
+        setPlayingIndex(null);
+        cleanup();
       };
-      
-      // Start the chain
-      playNextChunk();
+
+      audio.onerror = (e: any) => {
+        console.error("Audio playback failed:", e);
+        setPlayingIndex(null);
+        cleanup();
+      };
+
+      audio.play().catch((e: any) => {
+        console.error("Browser blocked audio play:", e);
+        setPlayingIndex(null);
+        cleanup();
+      });
 
     } catch (err) {
-      console.error("Failed to generate TTS URLs", err);
+      console.error("Failed to generate TTS audio", err);
       setPlayingIndex(null);
     }
   }, [playingIndex]);

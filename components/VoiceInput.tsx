@@ -25,6 +25,11 @@ export default function VoiceInput({ onSpeechInput }: VoiceInputProps) {
       };
 
       recognitionRef.current.onerror = (event: any) => {
+        // Silently ignore 'no-speech' — it fires harmlessly when mic times out with no input
+        if (event.error === 'no-speech') {
+          setIsRecording(false);
+          return;
+        }
         console.error("Speech error:", event.error);
         setIsRecording(false);
       };
